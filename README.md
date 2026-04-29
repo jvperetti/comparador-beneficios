@@ -1,12 +1,15 @@
 🛡️ Auditoria Inteligente de Benefícios (TRI x Sênior)
+
 Um sistema completo de conciliação de dados desenvolvido para automatizar, auditar e validar faturas de vale-transporte corporativo. O sistema cruza os relatórios gerados pelo sistema de folha de pagamento (Sênior) com os extratos da operadora de transporte (TRI), identificando divergências, sobras e faltas de maneira inteligente.
 
 🎯 O Problema Resolvido
+
 Processos manuais de auditoria de benefícios são lentos e propensos a falhas. Os PDFs gerados pelos sistemas corporativos frequentemente vêm com "dados sujos", formatações quebradas, e os nomes dos benefícios concatenados aos nomes dos colaboradores (ex: VALQUIRIA RIBEIRO DOS SA N T O S TRI LINHA UNICAONIBUS).
 
 Esta aplicação resolve esse gargalo extraindo o texto bruto, aplicando expressões regulares complexas para higienização dos dados e cruzando os valores através de Fuzzy Matching (similaridade de strings), entregando um relatório limpo e priorizado em segundos.
 
 ✨ Funcionalidades em Destaque
+
 Motor de Extração de PDF: Leitura automatizada de tabelas e textos contínuos utilizando pdfplumber.
 
 Higienização Avançada (Regex): Lógica customizada ("Guilhotina de Regex") para limpar caracteres fantasmas e remover nomes de benefícios grudados aos nomes dos colaboradores.
@@ -20,6 +23,7 @@ Exportação Priorizada: Geração automática de relatórios .xlsx (Excel), ord
 UI/UX: Design corporativo em Dark Mode, utilizando Glassmorphism, Bootstrap 5 e animações renderizadas em Canvas nativo.
 
 🚀 Tecnologias Utilizadas
+
 Back-end: Python, Pandas, Regex (re), difflib (SequenceMatcher), pdfplumber.
 
 Front-end: HTML5, CSS3, JavaScript, Bootstrap 5, FontAwesome.
