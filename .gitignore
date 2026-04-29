@@ -1,0 +1,29 @@
+# Arquivos de Sistema e IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Ambientes Virtuais Python
+venv/
+env/
+.env
+
+# Arquivos de Compilação Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyInstaller (Executáveis e Build)
+build/
+dist/
+*.spec
+
+# Dados Locais e Arquivos Sensíveis (Garante que dados do RH não vazem)
+*.pdf
+*.xlsx
+*.csv
+*.txt
+
+# Exceção (se você quiser manter um PDF de exemplo fake, crie uma pasta /dados_teste)
+# !dados_teste/*.pdf

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conciliação Inteligente - Grupo Nascimento</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <script type="text/javascript" src="/eel.js"></script>
+    
+    <style>
+        /* Variáveis de Cor do Grupo Nascimento */
+        :root {
+            --cor-fundo: #0a0a14;
+            --cor-azul-escuro: #002244;
+            --cor-laranja: #FF6600;
+            --cor-cyan: #00E5FF;
+        }
+
+        body {
+            background-color: var(--cor-fundo);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Fundo Animado */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-color: rgba(0, 34, 68, 0.85); /* Fundo azul escuro translúcido */
+        }
+
+        /* Estilização dos Cards e Tabela */
+        .glass-card {
+            background: rgba(30, 30, 48, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .btn-nascimento {
+            background-color: var(--cor-laranja);
+            color: white;
+            font-weight: bold;
+            border: none;
+            transition: 0.3s;
+        }
+
+        .btn-nascimento:hover {
+            background-color: #e65c00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 102, 0, 0.4);
+        }
+
+        .btn-outline-cyan {
+            border: 2px solid var(--cor-cyan);
+            color: var(--cor-cyan);
+            background: transparent;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .btn-outline-cyan:hover {
+            background: var(--cor-cyan);
+            color: #000;
+        }
+
+        .table-custom th {
+            background-color: var(--cor-azul-escuro) !important;
+            color: var(--cor-cyan) !important;
+            border-bottom: 2px solid var(--cor-laranja);
+        }
+        
+        .table-custom td {
+            vertical-align: middle;
+            background-color: rgba(20, 20, 30, 0.5) !important;
+            color: white !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h1 class="display-5 fw-bold" style="color: var(--cor-cyan);">
+                <i class="fa-solid fa-shield-halved"></i> Auditoria de Benefícios
+            </h1>
+            <p class="lead text-light">Sistema Integrado de Conciliação - TRI x Sênior</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="glass-card text-center">
+                    <h5 class="mb-3 text-light"><i class="fa-solid fa-file-pdf text-danger"></i> Relatório Sênior</h5>
+                    <button class="btn btn-outline-cyan w-100 mb-2" onclick="selecionarSenior()">
+                        <i class="fa-solid fa-upload"></i> Anexar PDF
+                    </button>
+                    <small id="lbl-senior" class="text-secondary">Nenhum arquivo selecionado...</small>
+                </div>
+            </div>
+            
+            <div class="col-md-5">
+                <div class="glass-card text-center">
+                    <h5 class="mb-3 text-light"><i class="fa-solid fa-file-invoice text-success"></i> Relatório TRI</h5>
+                    <button class="btn btn-outline-cyan w-100 mb-2" onclick="selecionarTri()">
+                        <i class="fa-solid fa-upload"></i> Anexar PDF
+                    </button>
+                    <small id="lbl-tri" class="text-secondary">Nenhum arquivo selecionado...</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center my-4">
+            <button id="btn-processar" class="btn btn-nascimento btn-lg px-5 rounded-pill" onclick="iniciarConciliacao()">
+                <i class="fa-solid fa-gears"></i> Processar Conciliação
+            </button>
+    
+            <button id="btn-exportar" class="btn btn-outline-success btn-lg px-5 rounded-pill ms-2" onclick="exportarExcel()" style="display: none;">
+                <i class="fa-solid fa-file-excel"></i> Exportar para Luana
+            </button>
+        </div>
+
+        <div class="glass-card mt-4" style="min-height: 300px;">
+            <h4 class="mb-4" style="color: var(--cor-cyan);"><i class="fa-solid fa-list-check"></i> Resultado da Auditoria</h4>
+            <div class="table-responsive">
+                <table class="table table-hover table-custom text-center">
+                    <thead>
+                        <tr>
+                            <th>Nome Sênior</th>
+                            <th>Nome TRI</th>
+                            <th>Valor Sênior</th>
+                            <th>Valor TRI</th>
+                            <th>Diferença</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-resultados">
+                        <tr>
+                            <td colspan="6" class="text-secondary py-4">Aguardando processamento...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. ANIMAÇÃO DO FUNDO (PARTÍCULAS)
+        // ==========================================
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+        let dadosParaExportar = [];
+
+        async function exportarExcel() {
+            if (dadosParaExportar.length === 0) return;
+    
+            let sucesso = await eel.exportar_para_excel(dadosParaExportar)();
+            if (sucesso) {
+                alert("Relatório exportado com sucesso! Agora a Luana já pode conferir.");
+            }
+        }
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(0, 229, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 100; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for (let j = i; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 100) {
+                        ctx.strokeStyle = `rgba(255, 102, 0, ${1 - dist/100})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // ==========================================
+        // 2. CONEXÃO COM O PYTHON (EEL)
+        // ==========================================
+        let arquivoSenior = "";
+        let arquivoTri = "";
+
+        async function selecionarSenior() {
+            let caminho = await eel.abrir_seletor_arquivo()(); 
+            if (caminho) {
+                arquivoSenior = caminho;
+                document.getElementById('lbl-senior').innerText = caminho.split('\\').pop().split('/').pop();
+                document.getElementById('lbl-senior').classList.replace('text-secondary', 'text-info');
+            }
+        }
+
+        async function selecionarTri() {
+            let caminho = await eel.abrir_seletor_arquivo()(); 
+            if (caminho) {
+                arquivoTri = caminho;
+                document.getElementById('lbl-tri').innerText = caminho.split('\\').pop().split('/').pop();
+                document.getElementById('lbl-tri').classList.replace('text-secondary', 'text-info');
+            }
+        }
+
+        async function iniciarConciliacao() {
+    if (!arquivoSenior || !arquivoTri) {
+        alert("Selecione os dois PDFs primeiro!");
+        return;
+    }
+
+    let btn = document.getElementById('btn-processar');
+    btn.innerText = "Auditorando... Aguarde";
+    btn.disabled = true;
+
+    // Chama o Python
+    let resposta = await eel.rodar_conciliacao(arquivoSenior, arquivoTri)();
+
+    if (resposta.sucesso) {
+        // 🚀 O SEGREDO ESTÁ AQUI:
+        // 1. Guardamos os dados na variável global que criamos lá no topo
+        dadosParaExportar = resposta.dados; 
+        
+        // 2. Renderizamos a tabela
+        renderizarTabela(resposta.dados);
+        
+        // 3. FAZEMOS O BOTÃO APARECER
+        document.getElementById('btn-exportar').style.display = 'inline-block';
+        
+        alert("Conciliação finalizada com sucesso!");
+    } else {
+        alert("Erro no processamento: " + resposta.erro);
+    }
+
+    btn.innerText = "Processar Conciliação";
+    btn.disabled = false;
+}
+
+        function renderizarTabela(dados) {
+            let tbody = document.getElementById('tbody-resultados');
+            tbody.innerHTML = ""; 
+
+            if (dados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-success py-4">Nenhum dado encontrado ou 100% conciliado!</td></tr>';
+                return;
+            }
+
+            dados.forEach(linha => {
+                let tr = document.createElement('tr');
+                
+                let corStatus = "";
+                let iconeStatus = "";
+                
+                if (linha.status === "OK") {
+                    corStatus = "text-success";
+                    iconeStatus = '<i class="fa-solid fa-check text-success"></i>';
+                } else if (linha.status === "DIVERGENTE") {
+                    corStatus = "text-warning";
+                    iconeStatus = '<i class="fa-solid fa-triangle-exclamation text-warning"></i>';
+                } else {
+                    corStatus = "text-danger";
+                    iconeStatus = '<i class="fa-solid fa-circle-xmark text-danger"></i>';
+                }
+
+                tr.innerHTML = `
+                    <td class="text-start ps-3">${linha.nome_senior}</td>
+                    <td class="text-start ps-3">${linha.nome_tri}</td>
+                    <td>R$ ${linha.val_senior.toFixed(2).replace('.', ',')}</td>
+                    <td>R$ ${linha.val_tri.toFixed(2).replace('.', ',')}</td>
+                    <td class="${corStatus} fw-bold">R$ ${linha.dif.toFixed(2).replace('.', ',')}</td>
+                    <td class="${corStatus} fw-bold">${iconeStatus} ${linha.status.replace('_', ' ')}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
